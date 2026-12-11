@@ -1,0 +1,236 @@
+{
+  "entities": {
+    "DailyCounter": {
+      "title": "DailyCounter",
+      "description": "Tracks the daily sequential order number counter starting from 1 each day.",
+      "type": "object",
+      "properties": {
+        "dateKey": {
+          "type": "string",
+          "description": "Calendar date key in YYYY-MM-DD format.",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "minLength": 10,
+          "maxLength": 10
+        },
+        "lastOrderNumber": {
+          "type": "integer",
+          "description": "Last issued sequential order number for this date."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the counter was last incremented."
+        }
+      },
+      "required": ["dateKey", "lastOrderNumber", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer bakery order synced in real time between customer screen and counter packing screen.",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "integer",
+          "description": "Sequential daily order number starting from 1."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Order date key in YYYY-MM-DD format.",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "minLength": 10,
+          "maxLength": 10
+        },
+        "items": {
+          "type": "array",
+          "description": "List of ordered bread items (1 to 5 distinct menu items)."
+        },
+        "totalQuantity": {
+          "type": "integer",
+          "description": "Total number of bread pieces in the order."
+        },
+        "totalAmount": {
+          "type": "integer",
+          "description": "Total payment amount in KRW."
+        },
+        "earnedPoints": {
+          "type": "integer",
+          "description": "5% loyalty points earned for this order when a phone number is provided."
+        },
+        "maskedPhone": {
+          "type": "string",
+          "description": "Masked customer phone number for receipt display without exposing raw PII.",
+          "maxLength": 20
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "completed"],
+          "description": "Current packing status of the order."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when order was placed."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when order was last updated."
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when counter staff completed packing."
+        }
+      },
+      "required": [
+        "orderNumber",
+        "dateKey",
+        "items",
+        "totalQuantity",
+        "totalAmount",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomerProfile": {
+      "title": "CustomerProfile",
+      "description": "Customer loyalty profile keyed by normalized phone digits.",
+      "type": "object",
+      "properties": {
+        "phone": {
+          "type": "string",
+          "description": "Normalized digits-only phone number.",
+          "pattern": "^[0-9]{10,11}$",
+          "minLength": 10,
+          "maxLength": 11
+        },
+        "displayPhone": {
+          "type": "string",
+          "description": "Formatted phone number with hyphens.",
+          "maxLength": 16
+        },
+        "points": {
+          "type": "integer",
+          "description": "Accumulated loyalty points (5% of eligible payments)."
+        },
+        "orderCount": {
+          "type": "integer",
+          "description": "Total number of orders placed by this phone number."
+        },
+        "totalSpent": {
+          "type": "integer",
+          "description": "Cumulative purchase amount in KRW."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of first loyalty registration."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of latest order."
+        }
+      },
+      "required": [
+        "phone",
+        "displayPhone",
+        "points",
+        "orderCount",
+        "totalSpent",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomerHistoryEntry": {
+      "title": "CustomerHistoryEntry",
+      "description": "Detailed bread purchase history entry stored under a customer's phone profile.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "description": "Reference ID of the order document.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "phone": {
+          "type": "string",
+          "description": "Normalized customer phone digits.",
+          "pattern": "^[0-9]{10,11}$",
+          "minLength": 10,
+          "maxLength": 11
+        },
+        "orderNumber": {
+          "type": "integer",
+          "description": "Sequential daily order number."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Calendar date key YYYY-MM-DD.",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "minLength": 10,
+          "maxLength": 10
+        },
+        "items": {
+          "type": "array",
+          "description": "Purchased bread items."
+        },
+        "totalQuantity": {
+          "type": "integer",
+          "description": "Total quantity of breads."
+        },
+        "totalAmount": {
+          "type": "integer",
+          "description": "Total payment amount in KRW."
+        },
+        "earnedPoints": {
+          "type": "integer",
+          "description": "5% points earned from this order."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the purchase."
+        }
+      },
+      "required": [
+        "orderId",
+        "phone",
+        "orderNumber",
+        "dateKey",
+        "items",
+        "totalQuantity",
+        "totalAmount",
+        "earnedPoints",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/dailyCounters/{dateKey}": {
+      "schema": {
+        "$ref": "#/entities/DailyCounter"
+      },
+      "description": "Daily sequential order counter documents keyed by YYYY-MM-DD."
+    },
+    "/orders/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/Order"
+      },
+      "description": "Real-time bakery orders placed by customers and fulfilled by counter staff."
+    },
+    "/customers/{phoneKey}": {
+      "schema": {
+        "$ref": "#/entities/CustomerProfile"
+      },
+      "description": "Customer point balance and purchase summary keyed by normalized phone digits."
+    },
+    "/customers/{phoneKey}/history/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/CustomerHistoryEntry"
+      },
+      "description": "Per-customer purchase history entries."
+    }
+  }
+}

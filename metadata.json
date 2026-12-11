@@ -1,0 +1,6 @@
+{
+  "name": "다이나믹 죽빵",
+  "description": "따뜻한 우드톤과 베이지 감성의 제과점 실시간 주문 및 카운터·포장대 관리 앱",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
